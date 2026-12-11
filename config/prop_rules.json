@@ -1,0 +1,467 @@
+{
+  "schema_version": 1,
+  "db_version": "2026-12-11.sample",
+  "updated_at": "2026-12-11",
+  "disclaimer": "공개 포트폴리오용 예시 규칙입니다. 회사 이름·숫자·링크는 모두 지어낸 것이며 실제 프랍펌의 규칙이 아닙니다. Pioneer Trading Lab은 어떤 프랍펌과도 제휴 관계가 없습니다.",
+  "excluded": [
+    "실제 프랍펌 규칙: 출처 이용조건(복사·재게시 제한) 때문에 공개판에는 넣지 않았다."
+  ],
+  "sources": {
+    "firm-a-rules": {
+      "name": "예시 회사 A 규칙 안내 (가상)",
+      "kind": "official",
+      "url": "https://example.com/firm-a/rules",
+      "retrieved_at": "2026-12-11",
+      "terms": {
+        "url": "https://example.com/firm-a/terms",
+        "checked_at": "2026-12-11",
+        "allows_quotes": false,
+        "summary": "지어낸 예시 회사의 이용조건 자리입니다. 실제 회사가 아니며, 실제 앱에서는 출처마다 이용조건을 확인해 여기에 적습니다."
+      }
+    },
+    "firm-b-rules": {
+      "name": "예시 회사 B 규칙 문서 (가상)",
+      "kind": "official",
+      "url": "https://example.com/firm-b/rules",
+      "retrieved_at": "2026-12-11",
+      "terms": {
+        "url": "https://example.com/firm-b/terms",
+        "checked_at": "2026-12-11",
+        "allows_quotes": false,
+        "summary": "지어낸 예시 회사의 이용조건 자리입니다. 실제 회사가 아니며, 실제 앱에서는 출처마다 이용조건을 확인해 여기에 적습니다."
+      }
+    }
+  },
+  "programs": [
+    {
+      "id": "sample-a-standard",
+      "firm": "예시 회사 A",
+      "program": "1단계 표준",
+      "stage": "evaluation",
+      "phase": 1,
+      "phases_total": 1,
+      "verification": "official",
+      "checked_at": "2026-12-11",
+      "rule_version": "예시 v1",
+      "effective_date": null,
+      "account_model": "firm_simulated",
+      "status": "enabled",
+      "account_sizes_usd": [
+        "5000",
+        "10000",
+        "25000",
+        "50000",
+        "100000"
+      ],
+      "profit_target": {
+        "pct": "8",
+        "measured_on": "unstated"
+      },
+      "max_loss": {
+        "pct": "5",
+        "type": "static",
+        "amount_base": "initial_balance",
+        "measured_on": "equity"
+      },
+      "daily_loss": {
+        "pct": "2.5",
+        "reference": "day_start_balance",
+        "amount_base": "reference",
+        "measured_on": "equity",
+        "reset_time": "01:00",
+        "reset_timezone": "UTC"
+      },
+      "min_trading_days": 0,
+      "time_limit_days": "none",
+      "trading_venue": "예시 회사 A 모의 계좌(가상). 가상 자금이며 실제 주문은 나가지 않는다.",
+      "other_rules": [
+        {
+          "name": "종목별 레버리지 상한",
+          "detail": "종목마다 레버리지 상한이 다르고 수시로 바뀜(예시)",
+          "can_check": false
+        },
+        {
+          "name": "거래 가능 종목",
+          "detail": "회사 종목 목록에 있는 것만 거래 가능. 지갑이 거래한 코인이 목록에 없을 수 있음(예시)",
+          "can_check": false
+        },
+        {
+          "name": "금지 거래",
+          "detail": "가격 오류 악용, 계좌 간 헤지, 카피 트레이딩 등(예시)",
+          "can_check": false
+        }
+      ],
+      "citations": [
+        {
+          "source": "firm-a-rules",
+          "url": "https://example.com/firm-a/rules",
+          "supports": "목표·최대 손실·일일 손실·리셋 시각(예시)"
+        }
+      ],
+      "discrepancies": [
+        {
+          "field": "daily_loss",
+          "chosen": "2.5%, 01:00 UTC 잔고 기준 (최근 안내)",
+          "other": "옛 안내는 3%",
+          "other_source": "firm-a-rules 옛 글 (예시)",
+          "resolution": "두 안내가 다를 때 최근에 고친 쪽을 따르고 차이를 남기는 방식의 예시다."
+        }
+      ],
+      "notes": [
+        "지어낸 예시 프로그램이다. 실제 프랍펌 규칙이 아니다.",
+        "수익 목표를 잔고로 재는지 자산으로 재는지 안내에 없다고 가정한 예시다. 추측해서 채우지 않는다."
+      ]
+    },
+    {
+      "id": "sample-a-pro",
+      "firm": "예시 회사 A",
+      "program": "1단계 프로",
+      "stage": "evaluation",
+      "phase": 1,
+      "phases_total": 1,
+      "verification": "official",
+      "checked_at": "2026-12-11",
+      "rule_version": "예시 v1",
+      "effective_date": null,
+      "account_model": "firm_simulated",
+      "status": "enabled",
+      "account_sizes_usd": [
+        "5000",
+        "10000",
+        "25000",
+        "50000",
+        "100000",
+        "200000"
+      ],
+      "profit_target": {
+        "pct": "11",
+        "measured_on": "unstated"
+      },
+      "max_loss": {
+        "pct": "4",
+        "type": "static",
+        "amount_base": "initial_balance",
+        "measured_on": "equity"
+      },
+      "daily_loss": {
+        "pct": "2",
+        "reference": "day_start_balance",
+        "amount_base": "reference",
+        "measured_on": "equity",
+        "reset_time": "01:00",
+        "reset_timezone": "UTC"
+      },
+      "min_trading_days": 0,
+      "time_limit_days": "none",
+      "trading_venue": "예시 회사 A 모의 계좌(가상). 가상 자금이며 실제 주문은 나가지 않는다.",
+      "other_rules": [
+        {
+          "name": "종목별 레버리지 상한",
+          "detail": "종목마다 레버리지 상한이 다르고 수시로 바뀜(예시)",
+          "can_check": false
+        },
+        {
+          "name": "거래 가능 종목",
+          "detail": "회사 종목 목록에 있는 것만 거래 가능. 지갑이 거래한 코인이 목록에 없을 수 있음(예시)",
+          "can_check": false
+        },
+        {
+          "name": "금지 거래",
+          "detail": "가격 오류 악용, 계좌 간 헤지, 카피 트레이딩 등(예시)",
+          "can_check": false
+        }
+      ],
+      "citations": [
+        {
+          "source": "firm-a-rules",
+          "url": "https://example.com/firm-a/rules",
+          "supports": "목표·최대 손실·일일 손실·리셋 시각(예시)"
+        }
+      ],
+      "discrepancies": [],
+      "notes": [
+        "지어낸 예시 프로그램이다. 실제 프랍펌 규칙이 아니다.",
+        "수익 목표를 잔고로 재는지 자산으로 재는지 안내에 없다고 가정한 예시다. 추측해서 채우지 않는다."
+      ]
+    },
+    {
+      "id": "sample-a-fast",
+      "firm": "예시 회사 A",
+      "program": "1단계 빠른",
+      "stage": "evaluation",
+      "phase": 1,
+      "phases_total": 1,
+      "verification": "official",
+      "checked_at": "2026-12-11",
+      "rule_version": "예시 v1",
+      "effective_date": null,
+      "account_model": "firm_simulated",
+      "status": "enabled",
+      "account_sizes_usd": [
+        "5000",
+        "10000",
+        "25000",
+        "50000",
+        "100000",
+        "200000"
+      ],
+      "profit_target": {
+        "pct": "7",
+        "measured_on": "unstated"
+      },
+      "max_loss": {
+        "pct": "3.5",
+        "type": "static",
+        "amount_base": "initial_balance",
+        "measured_on": "equity"
+      },
+      "daily_loss": {
+        "pct": "2.5",
+        "reference": "day_start_balance",
+        "amount_base": "reference",
+        "measured_on": "equity",
+        "reset_time": "01:00",
+        "reset_timezone": "UTC"
+      },
+      "min_trading_days": 0,
+      "time_limit_days": "none",
+      "trading_venue": "예시 회사 A 모의 계좌(가상). 가상 자금이며 실제 주문은 나가지 않는다.",
+      "other_rules": [
+        {
+          "name": "종목별 레버리지 상한",
+          "detail": "종목마다 레버리지 상한이 다르고 수시로 바뀜(예시)",
+          "can_check": false
+        },
+        {
+          "name": "거래 가능 종목",
+          "detail": "회사 종목 목록에 있는 것만 거래 가능. 지갑이 거래한 코인이 목록에 없을 수 있음(예시)",
+          "can_check": false
+        },
+        {
+          "name": "금지 거래",
+          "detail": "가격 오류 악용, 계좌 간 헤지, 카피 트레이딩 등(예시)",
+          "can_check": false
+        }
+      ],
+      "citations": [
+        {
+          "source": "firm-a-rules",
+          "url": "https://example.com/firm-a/rules",
+          "supports": "목표·최대 손실·일일 손실·리셋 시각(예시)"
+        }
+      ],
+      "discrepancies": [],
+      "notes": [
+        "지어낸 예시 프로그램이다. 실제 프랍펌 규칙이 아니다.",
+        "수익 목표를 잔고로 재는지 자산으로 재는지 안내에 없다고 가정한 예시다. 추측해서 채우지 않는다."
+      ]
+    },
+    {
+      "id": "sample-b-careful",
+      "firm": "예시 회사 B",
+      "program": "보수형",
+      "stage": "evaluation",
+      "phase": 1,
+      "phases_total": 1,
+      "verification": "official",
+      "checked_at": "2026-12-11",
+      "rule_version": "예시 v1",
+      "effective_date": null,
+      "account_model": "firm_simulated",
+      "status": "enabled",
+      "account_sizes_usd": [
+        "5000",
+        "10000",
+        "25000",
+        "50000",
+        "100000",
+        "200000"
+      ],
+      "profit_target": {
+        "pct": "6",
+        "measured_on": "equity"
+      },
+      "max_loss": {
+        "pct": "4",
+        "type": "static",
+        "amount_base": "initial_balance",
+        "measured_on": "equity"
+      },
+      "daily_loss": {
+        "pct": "2",
+        "reference": "day_start_balance",
+        "amount_base": "reference",
+        "measured_on": "equity",
+        "reset_time": "00:00",
+        "reset_timezone": "UTC"
+      },
+      "min_trading_days": 0,
+      "time_limit_days": "none",
+      "trading_venue": "예시 회사 B 모의 계좌(가상). 가상 자금이며 실제 주문은 나가지 않는다.",
+      "other_rules": [
+        {
+          "name": "종목별 레버리지·포지션 한도",
+          "detail": "등급마다 레버리지와 포지션 한도가 다름(예시)",
+          "can_check": false
+        },
+        {
+          "name": "금지 행위",
+          "detail": "여러 계좌로 같은 거래 나눠 하기, 자동 매매 프로그램 무단 사용 등(예시)",
+          "can_check": false
+        }
+      ],
+      "citations": [
+        {
+          "source": "firm-b-rules",
+          "url": "https://example.com/firm-b/rules",
+          "supports": "목표·최대 손실·일일 손실·리셋 시각(예시)"
+        }
+      ],
+      "discrepancies": [],
+      "notes": [
+        "지어낸 예시 프로그램이다. 실제 프랍펌 규칙이 아니다."
+      ]
+    },
+    {
+      "id": "sample-b-steady",
+      "firm": "예시 회사 B",
+      "program": "안정형",
+      "stage": "evaluation",
+      "phase": 1,
+      "phases_total": 1,
+      "verification": "official",
+      "checked_at": "2026-12-11",
+      "rule_version": "예시 v1",
+      "effective_date": null,
+      "account_model": "firm_simulated",
+      "status": "enabled",
+      "account_sizes_usd": [
+        "5000",
+        "10000",
+        "25000",
+        "50000",
+        "100000",
+        "200000"
+      ],
+      "profit_target": {
+        "pct": "8",
+        "measured_on": "equity"
+      },
+      "max_loss": {
+        "pct": "6",
+        "type": "static",
+        "amount_base": "initial_balance",
+        "measured_on": "equity"
+      },
+      "daily_loss": {
+        "pct": "3",
+        "reference": "day_start_balance",
+        "amount_base": "reference",
+        "measured_on": "equity",
+        "reset_time": "00:00",
+        "reset_timezone": "UTC"
+      },
+      "min_trading_days": 0,
+      "time_limit_days": "none",
+      "trading_venue": "예시 회사 B 모의 계좌(가상). 가상 자금이며 실제 주문은 나가지 않는다.",
+      "other_rules": [
+        {
+          "name": "종목별 레버리지·포지션 한도",
+          "detail": "등급마다 레버리지와 포지션 한도가 다름(예시)",
+          "can_check": false
+        },
+        {
+          "name": "금지 행위",
+          "detail": "여러 계좌로 같은 거래 나눠 하기, 자동 매매 프로그램 무단 사용 등(예시)",
+          "can_check": false
+        }
+      ],
+      "citations": [
+        {
+          "source": "firm-b-rules",
+          "url": "https://example.com/firm-b/rules",
+          "supports": "목표·최대 손실·일일 손실·리셋 시각(예시)"
+        }
+      ],
+      "discrepancies": [],
+      "notes": [
+        "지어낸 예시 프로그램이다. 실제 프랍펌 규칙이 아니다."
+      ]
+    },
+    {
+      "id": "sample-b-balanced",
+      "firm": "예시 회사 B",
+      "program": "균형형",
+      "stage": "evaluation",
+      "phase": 1,
+      "phases_total": 1,
+      "verification": "official",
+      "checked_at": "2026-12-11",
+      "rule_version": "예시 v1",
+      "effective_date": "2026-12-01",
+      "account_model": "firm_simulated",
+      "status": "enabled",
+      "account_sizes_usd": [
+        "5000",
+        "10000",
+        "25000",
+        "50000",
+        "100000",
+        "200000"
+      ],
+      "profit_target": {
+        "pct": "12",
+        "measured_on": "equity"
+      },
+      "max_loss": {
+        "pct": "8",
+        "type": "static",
+        "amount_base": "initial_balance",
+        "measured_on": "equity"
+      },
+      "daily_loss": {
+        "pct": "4",
+        "reference": "day_start_balance",
+        "amount_base": "reference",
+        "measured_on": "equity",
+        "reset_time": "00:00",
+        "reset_timezone": "UTC"
+      },
+      "min_trading_days": 0,
+      "time_limit_days": "none",
+      "trading_venue": "예시 회사 B 모의 계좌(가상). 가상 자금이며 실제 주문은 나가지 않는다.",
+      "other_rules": [
+        {
+          "name": "종목별 레버리지·포지션 한도",
+          "detail": "등급마다 레버리지와 포지션 한도가 다름(예시)",
+          "can_check": false
+        },
+        {
+          "name": "금지 행위",
+          "detail": "여러 계좌로 같은 거래 나눠 하기, 자동 매매 프로그램 무단 사용 등(예시)",
+          "can_check": false
+        }
+      ],
+      "citations": [
+        {
+          "source": "firm-b-rules",
+          "url": "https://example.com/firm-b/rules",
+          "supports": "목표·최대 손실·일일 손실·리셋 시각(예시)"
+        }
+      ],
+      "discrepancies": [],
+      "notes": [
+        "지어낸 예시 프로그램이다. 실제 프랍펌 규칙이 아니다."
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "version": "2026-12-11.sample",
+      "date": "2026-12-11",
+      "summary": "공개판 예시 규칙. 예시 회사 2곳, 프로그램 6개."
+    }
+  ],
+  "content_sha256": "203b050009984cae197d85b306f200f64f86d25a1cebfa6218a076aaf6d0bc4e",
+  "usage_review": "지어낸 예시라 이용조건 제약이 없다. 실제 규칙을 넣을 때는 출처마다 이용조건을 확인하고, 원문은 옮기지 않으며, 외부 공개 전에 법률 검토를 받는다."
+}

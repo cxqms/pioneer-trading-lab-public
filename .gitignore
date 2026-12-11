@@ -1,0 +1,25 @@
+# 가상환경
+.venv/
+venv/
+
+# 파이썬 캐시
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# 로컬 데이터 (지갑 조회 결과·SQLite DB는 저장소에 올리지 않는다)
+data/*
+!data/.gitkeep
+*.db
+*.sqlite
+*.sqlite3
+
+# 비밀값
+.env
+.streamlit/secrets.toml
+
+# macOS
+.DS_Store
+
+# Claude Code 개인 설정
+.claude/settings.local.json

@@ -1,0 +1,250 @@
+{
+  "_note": "전부 지어낸 값이다. 실제 지갑·거래와 무관하다. 응답 모양은 2026-11-29 공식 문서와 실제 응답 구조를 따랐다.",
+  "clearinghouseState": {
+    "assetPositions": [
+      {
+        "position": {
+          "coin": "ETH",
+          "cumFunding": {
+            "allTime": "12.5",
+            "sinceChange": "0.0",
+            "sinceOpen": "1.25"
+          },
+          "entryPx": "3000.0",
+          "leverage": {
+            "rawUsd": "-2900.0",
+            "type": "cross",
+            "value": 5
+          },
+          "liquidationPx": "2500.0",
+          "marginUsed": "600.0",
+          "maxLeverage": 25,
+          "positionValue": "3010.0",
+          "returnOnEquity": "0.0166",
+          "szi": "1.0",
+          "unrealizedPnl": "10.0"
+        },
+        "type": "oneWay"
+      }
+    ],
+    "crossMaintenanceMarginUsed": "60.0",
+    "crossMarginSummary": {
+      "accountValue": "10010.0",
+      "totalMarginUsed": "600.0",
+      "totalNtlPos": "3010.0",
+      "totalRawUsd": "7000.0"
+    },
+    "marginSummary": {
+      "accountValue": "10010.0",
+      "totalMarginUsed": "600.0",
+      "totalNtlPos": "3010.0",
+      "totalRawUsd": "7000.0"
+    },
+    "time": 1764547200000,
+    "withdrawable": "9410.0"
+  },
+  "portfolio": [
+    [
+      "day",
+      {
+        "accountValueHistory": [
+          [
+            1764460800000,
+            "10000.0"
+          ],
+          [
+            1764547200000,
+            "10010.0"
+          ]
+        ],
+        "pnlHistory": [
+          [
+            1764460800000,
+            "0.0"
+          ],
+          [
+            1764547200000,
+            "10.0"
+          ]
+        ],
+        "vlm": "3000.0"
+      }
+    ],
+    [
+      "week",
+      {
+        "accountValueHistory": [
+          [
+            1764000000000,
+            "0.0"
+          ],
+          [
+            1764547200000,
+            "10010.0"
+          ]
+        ],
+        "pnlHistory": [
+          [
+            1764000000000,
+            "0.0"
+          ],
+          [
+            1764547200000,
+            "10.0"
+          ]
+        ],
+        "vlm": "9000.0"
+      }
+    ],
+    [
+      "month",
+      {
+        "accountValueHistory": [
+          [
+            1762000000000,
+            "0.0"
+          ],
+          [
+            1764547200000,
+            "10010.0"
+          ]
+        ],
+        "pnlHistory": [
+          [
+            1762000000000,
+            "0.0"
+          ],
+          [
+            1764547200000,
+            "10.0"
+          ]
+        ],
+        "vlm": "12000.0"
+      }
+    ],
+    [
+      "allTime",
+      {
+        "accountValueHistory": [
+          [
+            1762000000000,
+            "0.0"
+          ],
+          [
+            1764547200000,
+            "10010.0"
+          ]
+        ],
+        "pnlHistory": [
+          [
+            1762000000000,
+            "0.0"
+          ],
+          [
+            1764547200000,
+            "10.0"
+          ]
+        ],
+        "vlm": "12000.0"
+      }
+    ],
+    [
+      "perpDay",
+      {
+        "accountValueHistory": [],
+        "pnlHistory": [],
+        "vlm": "3000.0"
+      }
+    ],
+    [
+      "perpWeek",
+      {
+        "accountValueHistory": [],
+        "pnlHistory": [],
+        "vlm": "3000.0"
+      }
+    ],
+    [
+      "perpMonth",
+      {
+        "accountValueHistory": [],
+        "pnlHistory": [],
+        "vlm": "3000.0"
+      }
+    ],
+    [
+      "perpAllTime",
+      {
+        "accountValueHistory": [],
+        "pnlHistory": [],
+        "vlm": "3000.0"
+      }
+    ]
+  ],
+  "userFillsByTime": [
+    {
+      "closedPnl": "0.0",
+      "coin": "ETH",
+      "crossed": true,
+      "dir": "Open Long",
+      "fee": "0.6",
+      "feeToken": "USDC",
+      "hash": "0x00000000000000000000000000000000000000000000000000000000000000a1",
+      "oid": 1001,
+      "px": "3000.0",
+      "side": "B",
+      "startPosition": "0.0",
+      "sz": "0.4",
+      "tid": 5001,
+      "time": 1764460800000
+    },
+    {
+      "closedPnl": "0.0",
+      "coin": "ETH",
+      "crossed": true,
+      "dir": "Open Long",
+      "fee": "0.9",
+      "feeToken": "USDC",
+      "hash": "0x00000000000000000000000000000000000000000000000000000000000000a1",
+      "oid": 1001,
+      "px": "3000.0",
+      "side": "B",
+      "startPosition": "0.4",
+      "sz": "0.6",
+      "tid": 5002,
+      "time": 1764460800000
+    }
+  ],
+  "userFunding": [
+    {
+      "delta": {
+        "coin": "ETH",
+        "fundingRate": "0.0000125",
+        "nSamples": null,
+        "szi": "1.0",
+        "type": "funding",
+        "usdc": "-0.0375"
+      },
+      "hash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "time": 1764464400000
+    }
+  ],
+  "userNonFundingLedgerUpdates": [
+    {
+      "delta": {
+        "type": "deposit",
+        "usdc": "10000.0"
+      },
+      "hash": "0x00000000000000000000000000000000000000000000000000000000000000b1",
+      "time": 1764374400000
+    }
+  ],
+  "userTwapSliceFillsByTime": [],
+  "delegatorSummary": {
+    "delegated": "0.0",
+    "undelegated": "0.0",
+    "totalPendingWithdrawal": "0.0",
+    "nPendingWithdrawals": 0
+  },
+  "delegatorHistory": []
+}

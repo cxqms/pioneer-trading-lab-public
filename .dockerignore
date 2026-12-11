@@ -1,0 +1,17 @@
+# 이미지에 넣지 않는 것: 지갑 기록·비밀값·개발용 파일
+data
+.env
+.env.*
+.venv
+venv
+.git
+tests
+docs
+__pycache__
+*.pyc
+.pytest_cache
+.claude
+.streamlit/secrets.toml
+*.db
+*.db-wal
+*.db-shm

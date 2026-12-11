@@ -1,0 +1,8 @@
+# Pioneer Trading Lab — 실행에 필요한 패키지 (Python 3.12)
+# 버전을 고정해 두면 다른 컴퓨터·배포 서버에서도 같은 결과가 나온다.
+streamlit==1.67.0
+pandas==3.1.1
+plotly==7.2.0
+requests==2.34.2
+pillow==13.0.0
+pytest==9.2.0
