@@ -24,7 +24,7 @@ Day 14 대조에서 README에 없던 엔진 동작을 확인하고 이 계산기
   곡선 어디에든 흔들린 표본이 있으면.
 - 기한 위반은 기한 시각에 정해진 것으로 적는다. 최소 거래일은 그날 첫 체결 시각부터 거래한 날로 센다.
 Day 15: 체결을 일부만 받았으면(fills_partial) 확인된 거래일은 '적어도 이만큼'이다. 그 시점까지 확인된 날로 기준을
-  채우면 충족(추정 아님), 못 채우면 판단할 수 없어 이 조건을 빼고 판단하고 추정을 붙인다.
+  채우면 충족(추정 아님), 모자라도 가능한 거래일 수가 기준에 닿았을 때만 추정 목표 도달을 허용한다.
 """
 
 from __future__ import annotations
@@ -187,9 +187,15 @@ def evaluate(p, curve: Curve, fill_times: tuple[int, ...] | None = None, fills_p
     def days_counted(t: int) -> bool:
         return sum(1 for f in first_fill.values() if f <= t) >= need_days
 
+    def has_enough_dates(t: int) -> bool:
+        zone = ZoneInfo(tz)
+        first = datetime.fromtimestamp(first_day / 1000, zone).date()
+        latest = datetime.fromtimestamp(day_start_new(t, reset, tz) / 1000, zone).date()
+        return (latest - first).days + 1 >= need_days
+
     def days_unknown(t: int) -> bool:
         """t 시점에 최소 거래일을 판단할 수 없는가: 체결 기록이 없거나, 일부만 받아 확인된 날로는 못 채움."""
-        return bool(need_days) and (fill_times is None or (fills_partial and not days_counted(t)))
+        return bool(need_days) and has_enough_dates(t) and (fill_times is None or (fills_partial and not days_counted(t)))
 
     def days_done(t: int) -> bool:
         if not need_days or days_unknown(t):
@@ -236,6 +242,8 @@ def evaluate(p, curve: Curve, fill_times: tuple[int, ...] | None = None, fills_p
         if breaches:
             est, rule = min(breaches, key=lambda b: b[0])  # 추정이 아닌 위반을 앞에, 같으면 최대 손실
             return Result(BREACH, rule, pt.t, shaky_seen or est, target_line, line)
+        if pt.t == deadline:
+            return Result(BREACH, "time_limit", deadline, shaky_seen, target_line, line)
         any_ref_est = any_ref_est or ref_est
     est = (target_est or ml_est or any(p.shaky for p in pts) or days_unknown(pts[-1].t)
            or (dl is not None and (any_ref_est or dl.measured_on != "equity")))

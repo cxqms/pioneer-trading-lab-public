@@ -188,9 +188,36 @@ def test_time_limit_breach_at_deadline():
     assert ev.decided_at_ms == path.start_ms + DAY
 
 
+@pytest.mark.parametrize("fill_times", [None, (JAN1 + 7 * H,)])
+def test_missing_fills_cannot_hide_a_loss_on_the_first_of_five_days(fill_times):
+    path = make_path([100, 111, 89], step=H, fill_times_ms=fill_times, fills_partial=True)
+    ev = evaluate(custom_program("10", "10", None, min_trading_days=5), path)
+    assert (ev.verdict, ev.decided_by, ev.decided_at_ms) == (BREACH, "max_loss", path.start_ms + 2 * H)
+
+
+def test_missing_fills_use_program_reset_for_possible_trading_days():
+    # 뉴욕 17시 리셋은 이날 UTC 22시. UTC 자정이나 경과 24시간을 쓰면 시점이 달라진다.
+    times = [JAN1 + 20 * H, JAN1 + 21 * H, JAN1 + 22 * H]
+    path = make_path([100, 111, 112], times=times, fill_times_ms=(), fills_partial=True)
+    program = prog(daily=None, min_trading_days=2, reset_time="17:00", reset_timezone="America/New_York")
+    ev = evaluate(program, path)
+    assert (ev.verdict, ev.decided_at_ms, ev.estimated) == (TARGET, times[-1], True)
+
+
+@pytest.mark.parametrize(("value", "verdict", "cause"), [
+    (100, BREACH, "time_limit"),
+    (110, TARGET, "profit_target"),
+    (94, BREACH, "max_loss"),
+])
+def test_exact_deadline_checks_price_then_time_limit(value, verdict, cause):
+    path = make_path([100, value], step=DAY)
+    ev = evaluate(prog(daily=None, time_limit_days=1), path)
+    assert (ev.verdict, ev.decided_by, ev.decided_at_ms) == (verdict, cause, path.start_ms + DAY)
+
+
 def test_min_days_without_fills_is_not_checked_and_estimated():
     program = replace(prog(), min_trading_days=3)
-    ev = evaluate(program, make_path([1000, 1100]))
+    ev = evaluate(program, make_path([1000, 1100], step=2 * DAY))
     assert ev.verdict == TARGET and ev.estimated is True
     assert ev.check("min_trading_days").outcome == "not_checked"
 
@@ -210,7 +237,7 @@ def test_partial_fills_still_prove_enough_trading_days():
 
 def test_partial_fills_short_of_minimum_days_stay_unknown():
     # 확인된 날이 기준보다 적으면 '안 채움'이 아니라 '확인 못 함'(빠진 체결에 거래한 날이 더 있을 수 있다)
-    times = [JAN1 + 6 * H, JAN1 + DAY + 6 * H]
+    times = [JAN1 + 6 * H, JAN1 + 2 * DAY + 6 * H]
     path = make_path([1000, 1110], times=times, fill_times_ms=(JAN1 + 7 * H,), fills_partial=True)
     ev = evaluate(prog(daily=None, min_trading_days=3), path)
     assert ev.verdict == TARGET and ev.estimated is True
@@ -220,13 +247,13 @@ def test_partial_fills_short_of_minimum_days_stay_unknown():
 
 
 def test_partial_fills_count_only_days_before_the_target():
-    # 목표에 닿은 뒤에 2일째 체결이 확인돼도, 닿은 그 시각에는 거래일이 1일뿐이었다 → 그 시각엔 '확인 못 함'
+    # 첫날에는 2거래일이 불가능하고, 이튿날 확인된 체결이 있으면 그때 목표 도달이다.
     times = [JAN1 + 6 * H, JAN1 + 12 * H, JAN1 + DAY + 12 * H]
     fills = (JAN1 + 7 * H, JAN1 + DAY + 7 * H)
     path = make_path([1000, 1110, 1120], times=times, fill_times_ms=fills, fills_partial=True)
     ev = evaluate(prog(daily=None, min_trading_days=2), path)
-    assert ev.verdict == TARGET and ev.decided_at_ms == times[1] and ev.estimated is True
-    assert ev.check("min_trading_days").outcome == "not_checked"
+    assert ev.verdict == TARGET and ev.decided_at_ms == times[2] and ev.estimated is False
+    assert ev.check("min_trading_days").outcome == "hit"
 
 
 def test_progress_is_not_estimated_when_partial_fills_already_meet_the_days():
@@ -543,3 +570,20 @@ def test_scenario_continues_through_an_empty_account_with_no_pnl():
     assert [p.equity for p in path.points] == [D(10000)] * 4 + [D(11000)]
     assert [p.uncertain for p in path.points] == [False, True, False, True, False]
     assert path.complete is True
+
+
+@pytest.mark.parametrize(("reset", "start", "end", "expected"), [
+    ("01:30", utc_ms(2026, 11, 1, 4), utc_ms(2026, 11, 1, 6, 15), TARGET),
+    ("02:30", utc_ms(2026, 3, 8, 5), utc_ms(2026, 3, 8, 7, 15), PROGRESS),
+])
+def test_partial_fills_use_actual_reset_instant_on_dst_transition(reset, start, end, expected):
+    program = prog(daily=None, min_trading_days=2, reset_time=reset, reset_timezone="America/New_York")
+    path = make_path([100, 111], times=[start, end], fill_times_ms=(), fills_partial=True)
+    assert evaluate(program, path).verdict == expected
+
+
+def test_deadline_at_daily_reset_does_not_report_missing_day():
+    path = make_path([100, 100], start=JAN1, step=DAY)
+    ev = evaluate(prog(time_limit_days=1), path)
+    assert (ev.verdict, ev.decided_at_ms) == (BREACH, JAN1 + DAY)
+    assert not any("자산 기록이 하나도 없는 날" in note for note in ev.check("daily_loss").notes)

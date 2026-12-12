@@ -306,6 +306,12 @@ def test_min_trading_days_is_not_counted_when_fills_are_partial(block_network):
     row = find_table(at, COL_ACTUAL).set_index("프로그램").loc[custom]
     assert row[col_scenario("$100,000")] == verdict_text("TARGET OBSERVED", True)
 
+    # 같은 자산 이력에서 5거래일을 요구하면 3일째 목표 인정이 불가능하고 4일째 손실이 먼저다.
+    at.number_input(key="custom_min_days").set_value(5).run(timeout=30)
+    assert not at.exception
+    row = find_table(at, COL_ACTUAL).set_index("프로그램").loc[custom]
+    assert row[col_scenario("$100,000")].startswith(VERDICT_LABELS["BREACH OBSERVED"])
+
 
 def test_partial_fills_that_already_show_enough_days_count_as_met(block_network):
     # Day 15: 체결이 일부 빠져도, 목표에 닿기 전에 확인된 거래일이 기준 이상이면 '도달'(빠진 체결은 날을 늘릴 뿐)

@@ -270,7 +270,8 @@ class DayClock:
         """t_ms가 속한 하루의 시작(리셋) 시각."""
         local = datetime.fromtimestamp(t_ms / 1000, self.zone)
         start = datetime.combine(local.date(), self.at, self.zone)
-        if start > local:
+        # 겹치거나 건너뛴 현지 시각도 하나의 실제 리셋 시각으로 비교한다.
+        if round(start.timestamp() * 1000) > t_ms:
             start = datetime.combine(local.date() - timedelta(days=1), self.at, self.zone)
         return int(start.timestamp() * 1000)
 
@@ -521,9 +522,16 @@ def evaluate(
         """t까지 확인된 거래일만으로 기준을 채웠는가."""
         return trade_days is not None and bisect_right(trade_days, t) >= min_days
 
+    first_day = datetime.fromtimestamp(clock.start_ms(pts[0].time_ms) / 1000, clock.zone).date()
+
+    def possible_days(t: int) -> int:
+        current_day = datetime.fromtimestamp(clock.start_ms(t) / 1000, clock.zone).date()
+        return (current_day - first_day).days + 1
+
     def days_done(t: int) -> bool:
-        # 모르면(체결 기록 없음·일부 빠짐) 이 조건을 빼고 판단하고, 그 판정에 '추정'을 붙인다
-        return trade_days is None or days_partial or days_seen(t)
+        if not min_days or days_seen(t):
+            return True
+        return (trade_days is None or days_partial) and possible_days(t) >= min_days
 
     peak = eod_peak = initial
     day_start = clock.start_ms(pts[0].time_ms)
@@ -604,6 +612,11 @@ def evaluate(
                 first = min(breaches, key=lambda c: estimated_of[c.rule])  # 추정이 아닌 위반을 앞에
                 _decide(ev, path, BREACH, first.rule, t, estimated=estimated_of[first.rule])
             break
+        if t == deadline:
+            tl.outcome, tl.event_ms = "breached", deadline
+            _decide(ev, path, BREACH, "time_limit", deadline, estimated=False)
+            last_t = t
+            break
         if at_reset:
             open_day(start, cur)
             if day is not None:
@@ -615,11 +628,15 @@ def evaluate(
         if any(d.reference_estimated for d in dl.days):
             dl.estimated = True
             dl.notes.insert(0, _REFERENCE_NOTES[program.daily_loss.reference])
-        spanned = round((clock.start_ms(last_t) - clock.start_ms(pts[0].time_ms)) / DAY_MS) + 1
+        spanned = possible_days(day_start)
         missing = spanned - len(dl.days)
         if missing > 0:
             dl.notes.append(f"자산 기록이 하나도 없는 날이 {missing}일 있어서 그날의 일일 손실은 확인하지 못했습니다.")
-    if days_ck and days_ck.outcome != "not_checked":
+    eligible_span = possible_days(ev.decided_at_ms or last_t) if days_ck else 0
+    if days_ck and (trade_days is None or days_partial) and eligible_span < min_days:
+        days_ck.outcome, days_ck.estimated = "clear", False
+        days_ck.notes = [f"평가 시작 뒤 거래할 수 있었던 날이 최대 {eligible_span}일이라 최소 {min_days}일을 채울 수 없었습니다."]
+    elif days_ck and days_ck.outcome != "not_checked":
         counted = bisect_right(trade_days, ev.decided_at_ms or last_t)
         if not days_partial:
             days_ck.outcome = "hit" if counted >= min_days else "clear"

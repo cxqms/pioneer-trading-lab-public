@@ -47,7 +47,7 @@ def test_independent_verdicts_on_hand_made_curves():
 
 def test_independent_time_limit_is_decided_at_the_deadline():
     p = prog(daily=None, time_limit_days=1)
-    r = ind.evaluate(p, curve([1000, 1010, 1020, 1030, 1040, 1050], step=8 * H))
+    r = ind.evaluate(p, curve([1000, 1010, 1020, 1030], step=8 * H))
     assert (r.verdict, r.decided_by, r.decided_at) == (ind.BREACH, "time_limit", JAN1 + 6 * H + DAY)
 
 
@@ -119,8 +119,8 @@ def test_independent_partial_fills_count_confirmed_days():
     met = ind.evaluate(two_days, at([JAN1 + 6 * H, JAN1 + DAY + 6 * H, JAN1 + DAY + 12 * H], [1000, 1050, 1110]), fills, True)
     assert (met.verdict, met.decided_at, met.estimated) == (ind.TARGET, JAN1 + DAY + 12 * H, False)
     early = ind.evaluate(two_days, at([JAN1 + 6 * H, JAN1 + 12 * H, JAN1 + DAY + 12 * H], [1000, 1110, 1120]), fills, True)
-    assert (early.verdict, early.decided_at, early.estimated) == (ind.TARGET, JAN1 + 12 * H, True)
-    short = ind.evaluate(prog(daily=None, min_trading_days=3), at([JAN1 + 6 * H, JAN1 + DAY + 6 * H], [1000, 1110]),
+    assert (early.verdict, early.decided_at, early.estimated) == (ind.TARGET, JAN1 + DAY + 12 * H, False)
+    short = ind.evaluate(prog(daily=None, min_trading_days=3), at([JAN1 + 6 * H, JAN1 + 2 * DAY + 6 * H], [1000, 1110]),
                          (JAN1 + 7 * H,), True)
     assert (short.verdict, short.estimated) == (ind.TARGET, True)
     flat = ind.evaluate(two_days, at([JAN1 + 6 * H, JAN1 + DAY + 6 * H, JAN1 + 2 * DAY + 6 * H], [1000, 1020, 1030]), fills, True)
