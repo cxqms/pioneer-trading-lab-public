@@ -508,7 +508,9 @@ def evaluate(
     trade_days = _trade_day_times(path, clock, pts[0].time_ms) if min_days else None
     if days_ck and trade_days is None:
         days_ck.outcome, days_ck.estimated = "not_checked", True
-        days_ck.notes.append("체결 기록이 없거나 일부 빠져서 거래한 날을 셀 수 없습니다. 목표 도달은 이 조건을 빼고 판단했습니다.")
+        days_ck.notes.append(
+            "체결 기록이 없어서 거래한 날을 셀 수 없습니다. 그래서 날마다 거래했다고 보고, "
+            f"평가 시작일을 1일째로 세어 {min_days}일째 되는 날부터 목표 도달로 봅니다.")
     # 체결이 일부 빠졌으면 확인된 거래일은 '적어도 이만큼'이다. 기준을 넘으면 충족, 못 넘으면 모름(Day 15)
     days_partial = trade_days is not None and path.fills_partial
 
@@ -635,7 +637,11 @@ def evaluate(
     eligible_span = possible_days(ev.decided_at_ms or last_t) if days_ck else 0
     if days_ck and (trade_days is None or days_partial) and eligible_span < min_days:
         days_ck.outcome, days_ck.estimated = "clear", False
-        days_ck.notes = [f"평가 시작 뒤 거래할 수 있었던 날이 최대 {eligible_span}일이라 최소 {min_days}일을 채울 수 없었습니다."]
+        if ev.verdict == PROGRESS:
+            days_ck.notes = [f"평가 시작 뒤 지금까지 거래할 수 있었던 날이 최대 {eligible_span}일이라 "
+                             f"아직 최소 {min_days}일을 채우지 못했습니다."]
+        else:
+            days_ck.notes = [f"평가 시작 뒤 거래할 수 있었던 날이 최대 {eligible_span}일이라 최소 {min_days}일을 채울 수 없었습니다."]
     elif days_ck and days_ck.outcome != "not_checked":
         counted = bisect_right(trade_days, ev.decided_at_ms or last_t)
         if not days_partial:
@@ -647,8 +653,8 @@ def evaluate(
         else:
             days_ck.outcome, days_ck.estimated = "not_checked", True
             days_ck.notes.append(
-                f"체결이 일부 빠져서 거래한 날을 다 셀 수 없습니다. 확인된 날은 {counted}일이고, "
-                "목표 도달은 이 조건을 빼고 판단했습니다.")
+                f"체결이 일부 빠져서 거래한 날을 다 셀 수 없습니다. 확인된 날은 {counted}일입니다. "
+                f"그래서 빠진 날에도 거래했다고 보고, 평가 시작일을 1일째로 세어 {min_days}일째 되는 날부터 목표 도달로 봅니다.")
     if ev.verdict == PROGRESS:
         # 일일 손실의 추정 여부가 위에서 정해진 뒤에 계산한다(전에는 그 앞에서 계산해 추정을 놓쳤다)
         ev.estimated = any(c.estimated for c in ev.checks) or path.uncertain_until(None)

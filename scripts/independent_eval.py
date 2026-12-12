@@ -199,7 +199,7 @@ def evaluate(p, curve: Curve, fill_times: tuple[int, ...] | None = None, fills_p
 
     def days_done(t: int) -> bool:
         if not need_days or days_unknown(t):
-            return True  # 판단할 수 없으면 이 조건을 빼고 판단(추정)
+            return True  # 날짜로는 채울 수 있는데 체결로 셀 수 없으면 채웠다고 보고 추정
         return days_counted(t)
 
     def ml_line() -> Decimal:
